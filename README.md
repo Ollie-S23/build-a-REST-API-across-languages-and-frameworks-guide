@@ -64,8 +64,8 @@ A beginner-friendly guide that builds one small API (a contacts list) in five la
   * **Part 1, steps 0 to 9:** design, folders, database, create/read/update/delete, request safety, a frontend, accounts, and API docs.
   * **Part 2, steps 10 to 16:** Redis, refresh tokens and account locks, CORS and safe headers, logs, caching, audit log, email confirmation and password reset, and shipping.
   * **Part 3, steps 17 to 20:** companies and tags (more than one table), metrics, webhooks, and WebSockets.
-  * **Part 4, steps 21 to 27:** file uploads (a picture for each contact), personal data and privacy law (export and erase your data), cursor ("keyset") pagination for the contact list, load testing (k6) and contract testing (Schemathesis), and putting the API on a server safely (Caddy for HTTPS, firewall and SSH checklist, secrets, backups that are restored, CI and deploys), idempotency keys (retry `POST /contacts` without creating a contact twice), and background jobs (the verification and reset emails go through a Redis queue and are sent by a worker). Steps 21 and 22 were contributed by [Redens06](https://github.com/Redens06).
-  * **Chapter 28 (`uncovered_features.html`):** other topics not covered or tested.
+  * **Part 4, steps 21 to 28:** file uploads (a picture for each contact), personal data and privacy law (export and erase your data), cursor ("keyset") pagination for the contact list, load testing (k6) and contract testing (Schemathesis), and putting the API on a server safely (Caddy for HTTPS, firewall and SSH checklist, secrets, backups that are restored, CI and deploys), idempotency keys (retry `POST /contacts` without creating a contact twice), and background jobs (the verification and reset emails go through a Redis queue and are sent by a worker), and full-text search (`GET /contacts?q=ada lov` finds words that start with what you type, in the names and the comment, using each database's own search index). Steps 21 and 22 were contributed by [Redens06](https://github.com/Redens06).
+  * **Chapter 29 (`uncovered_features.html`):** other topics not covered or tested.
 * Each chapter says what was tested and what was not. Not all code is tested, so read the notes before relying on it.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -121,8 +121,8 @@ _Documentation links are given next to the code in every chapter._
 ├── part1.html          steps 0 to 9
 ├── part2.html          steps 10 to 16
 ├── part3.html          steps 17 to 20
-├── part4.html          steps 21 to 27
-├── uncovered_features.html   chapter 28: other topics
+├── part4.html          steps 21 to 28
+├── uncovered_features.html   chapter 29: other topics
 ├── assets/
 │   ├── guide.css       styles shared by the guide pages
 │   ├── guide.js        pickers, remembered choices and chapter list
@@ -145,7 +145,8 @@ _Documentation links are given next to the code in every chapter._
 - [x] Part 4, step 25: going live safely (HTTPS, firewall, backups, CI)
 - [x] Part 4, step 26: idempotency keys
 - [x] Part 4, step 27: background jobs (a Redis queue and a worker for the emails)
-- [x] Chapter 28: other topics
+- [x] Part 4, step 28: full-text search (`?q=`, with each database's own index)
+- [x] Chapter 29: other topics
 - [ ] WebSockets for PHP (needs a long-running PHP server)
 - [ ] Run the MongoDB versions for real
 - [ ] More topics (listed in the last chapter)
