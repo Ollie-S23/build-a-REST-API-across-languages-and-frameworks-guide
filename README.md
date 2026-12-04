@@ -65,8 +65,8 @@ A beginner-friendly guide that builds one small API (a contacts list) in five la
   * **Part 2, steps 10 to 16:** Redis, refresh tokens and account locks, CORS and safe headers, logs, caching, audit log, email confirmation and password reset, and shipping.
   * **Part 3, steps 17 to 20:** companies and tags (more than one table), metrics, webhooks, and WebSockets.
   * **Part 4, steps 21 to 25:** file uploads (a picture for each contact), personal data and privacy law (export and erase your data), cursor ("keyset") pagination for the contact list, load testing (k6) and contract testing (Schemathesis), and putting the API on a server safely (Caddy for HTTPS, firewall and SSH checklist, secrets, backups that are restored, CI and deploys). Steps 21 and 22 were contributed by [Redens06](https://github.com/Redens06).
-  * **Part 5, steps 26 to 31:** idempotency keys (retry `POST /contacts` without creating a contact twice), and background jobs (the verification and reset emails go through a Redis queue and are sent by a worker), and full-text search (`GET /contacts?q=ada lov` finds words that start with what you type, in the names and the comment, using each database's own search index), and CSV import and export (`GET /contacts/export.csv`, and `POST /contacts/import` that creates all of a file's contacts or none, with a strict hand-written reader and a guard against spreadsheet formulas), and trash and restore (`DELETE /contacts/{id}` moves a contact to a trash, `GET /trash/contacts`, `POST /trash/contacts/{id}/restore` and `DELETE /trash/contacts/{id}`, and a `TRASH_DAYS` setting), and two-factor login (`/2fa/setup` and `/2fa/enable` for an authenticator app and ten recovery codes, `/2fa/disable`, `/2fa/recovery-codes`, an admin reset at `DELETE /users/{id}/2fa`, and a `code` field on `POST /login`).
-  * **Chapter 32 (`uncovered_features.html`):** other topics not covered or tested.
+  * **Part 5, steps 26 to 32:** idempotency keys (retry `POST /contacts` without creating a contact twice), and background jobs (the verification and reset emails go through a Redis queue and are sent by a worker), and full-text search (`GET /contacts?q=ada lov` finds words that start with what you type, in the names and the comment, using each database's own search index), and CSV import and export (`GET /contacts/export.csv`, and `POST /contacts/import` that creates all of a file's contacts or none, with a strict hand-written reader and a guard against spreadsheet formulas), and trash and restore (`DELETE /contacts/{id}` moves a contact to a trash, `GET /trash/contacts`, `POST /trash/contacts/{id}/restore` and `DELETE /trash/contacts/{id}`, and a `TRASH_DAYS` setting), and two-factor login (`/2fa/setup` and `/2fa/enable` for an authenticator app and ten recovery codes, `/2fa/disable`, `/2fa/recovery-codes`, an admin reset at `DELETE /users/{id}/2fa`, and a `code` field on `POST /login`), and login with other providers such as Google (OpenID Connect with PKCE: `GET /auth/providers`, `GET /auth/<name>/login` and `GET /auth/<name>/callback`, set up with `OIDC_PROVIDERS` and `PUBLIC_URL`; tested against a fake provider).
+  * **Chapter 33 (`uncovered_features.html`):** other topics not covered or tested.
 * Each chapter says what was tested and what was not. Not all code is tested, so read the notes before relying on it.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -123,8 +123,8 @@ _Documentation links are given next to the code in every chapter._
 ├── part2.html          steps 10 to 16
 ├── part3.html          steps 17 to 20
 ├── part4.html          steps 21 to 25
-├── part5.html          steps 26 to 31
-├── uncovered_features.html   chapter 32: other topics
+├── part5.html          steps 26 to 32
+├── uncovered_features.html   chapter 33: other topics
 ├── assets/
 │   ├── guide.css       styles shared by the guide pages
 │   ├── guide.js        pickers, remembered choices and chapter list
@@ -151,7 +151,8 @@ _Documentation links are given next to the code in every chapter._
 - [x] Part 5, step 29: CSV import and export (`/contacts/export.csv`, `/contacts/import`)
 - [x] Part 5, step 30: trash and restore (`/trash/contacts`, restore, purge, `TRASH_DAYS`)
 - [x] Part 5, step 31: two-factor login (TOTP, recovery codes, `/2fa/*`, admin reset)
-- [x] Chapter 32: other topics
+- [x] Part 5, step 32: login with other providers (OpenID Connect, `/auth/<name>/login`, `/auth/<name>/callback`)
+- [x] Chapter 33: other topics
 - [ ] WebSockets for PHP (needs a long-running PHP server)
 - [ ] Run the MongoDB versions for real
 - [ ] More topics (listed in the last chapter)
