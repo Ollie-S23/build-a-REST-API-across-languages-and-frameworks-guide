@@ -90,7 +90,7 @@
   hbtns.forEach(function (b) {
     b.addEventListener('click', function () { closePanels(b.getAttribute('aria-expanded') === 'true' ? null : b); });
   });
-  document.querySelectorAll('#p-chap a').forEach(function (a) { a.addEventListener('click', function () { closePanels(null); }); });
+  document.querySelectorAll('#p-chap a, #p-road a').forEach(function (a) { a.addEventListener('click', function () { closePanels(null); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(null); });
   document.addEventListener('click', function (e) { if (!e.target.closest('#filters')) closePanels(null); });
   var cur = document.getElementById('curchap'), names = ['Install', 'Design', 'Structure', 'Connect', 'First call', 'CRUD', 'Request safety', 'Frontend', 'Accounts', 'Docs and Postman', 'Redis', 'Account safety', 'Web basics', 'Running it', 'API polish', 'Email', 'Ship', 'Companies and tags', 'Metrics', 'Webhooks', 'WebSockets', 'File uploads', 'Personal data and privacy', 'Cursor pagination', 'Load and contract testing', 'Going live safely', 'Idempotency keys', 'Background jobs', 'Full-text search', 'CSV import and export', 'Trash and restore', 'Two-factor login', 'Login with other providers', 'Request tracing', 'Multi-tenancy', 'GraphQL', 'gRPC'];
