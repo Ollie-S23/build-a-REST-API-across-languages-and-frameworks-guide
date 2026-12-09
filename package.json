@@ -1,0 +1,38 @@
+{
+  "name": "contacts-api-guide",
+  "productName": "Contacts API Guide",
+  "version": "1.0.0",
+  "description": "Build a contacts API, step by step: an interactive guide, packaged as a desktop app.",
+  "author": "Oliver Scott <oliverscott.business@gmail.com>",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.ollie-s23.contacts-api-guide",
+    "productName": "Contacts API Guide",
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "package.json",
+      "index.html",
+      "part*.html",
+      "assets/**/*",
+      "images/**/*",
+      "LICENSE"
+    ],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "target": "dmg", "category": "public.app-category.developer-tools" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Development" }
+  }
+}

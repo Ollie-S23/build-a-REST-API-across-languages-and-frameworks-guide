@@ -77,7 +77,7 @@ A beginner-friendly guide that builds one small API (a contacts list) in five la
 * [![CSS][css-shield]][css-url]
 * [![JavaScript][js-shield]][js-url]
 
-There is no framework and no build step on the site itself. The guide content was generated from the tested example projects.
+There is no framework and no build step on the site itself. The guide content was generated from the tested example projects. The optional desktop app uses [Electron](https://www.electronjs.org/) and [electron-builder](https://www.electron.build/).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -130,6 +130,9 @@ _Documentation links are given next to the code in every chapter._
 │   ├── guide.js        pickers, remembered choices and chapter list
 │   └── index.css       styles for the start page
 ├── images/             README screenshot
+├── main.js             Electron entry point for the desktop app
+├── package.json        desktop app scripts and installer settings
+├── package-lock.json   pinned dependency versions
 ├── LICENSE
 └── .nojekyll           stops GitHub Pages from running Jekyll over the files
 ```
@@ -219,3 +222,39 @@ Project link: [https://github.com/Ollie-S23/build-a-REST-API-across-languages-an
 [css-url]: https://developer.mozilla.org/en-US/docs/Web/CSS
 [js-shield]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black
 [js-url]: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+
+## Desktop app (Electron)
+
+The guide can also run as a standalone Windows, macOS or Linux app. It is the same static site wrapped in [Electron](https://www.electronjs.org/), with every page bundled inside, so it works offline and needs no browser.
+
+### Run it from source
+
+Requires [Node.js](https://nodejs.org/).
+
+```sh
+npm install
+npm start
+```
+
+### Build an installer
+
+```sh
+npm run dist:win     # Windows
+npm run dist:mac     # macOS (build on a Mac)
+npm run dist:linux   # Linux (build on Linux)
+```
+
+Output goes to `dist/`. On Windows this produces:
+
+* `Contacts API Guide Setup 1.0.0.exe`: installer with a setup wizard (Start menu entry and uninstaller)
+* `Contacts API Guide 1.0.0.exe`: portable build
+* `win-unpacked/`: the unpacked app, which runs without installing
+
+Notes:
+
+* Builds are unsigned, so Windows SmartScreen (or macOS Gatekeeper) shows a warning on first run. Choose **More info, Run anyway**.
+* The installer is large (about 120 MB) because every app built with Electron includes its own copy of Chromium.
+* `main.js` opens links to the web in your default browser and keeps the app window on the bundled pages.
+* The GitHub Pages site is unaffected. The Electron files sit alongside it.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
