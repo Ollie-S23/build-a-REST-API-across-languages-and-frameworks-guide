@@ -11796,7 +11796,7 @@
     <span class="p">{</span>
         <span class="k">return</span> <span class="nv">$row</span> <span class="o">??</span> <span class="k">throw</span> <span class="k">new</span> <span class="nx">HttpError</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="s1">'tag not found'</span><span class="p">);</span>
     <span class="p">}</span>
-<span class="p">}</span></code></pre></figure><figure class="code k-file L l-php D d-pg d-std d-mysql d-maria d-sqlite d-mongo"><figcaption><span class="tag">FILE</span><span class="bd bl">PHP</span><code class="lbl">tests/relations_test.php</code><span class="note">new file</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="cp">&lt;?php</span>
+<span class="p">}</span></code></pre></figure><figure class="code k-file L l-php D d-pg d-std d-mysql d-maria d-sqlite d-mongo d-json d-mem"><figcaption><span class="tag">FILE</span><span class="bd bl">PHP</span><code class="lbl">tests/relations_test.php</code><span class="note">new file</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="cp">&lt;?php</span>
 
 <span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
 
@@ -14931,7 +14931,7 @@
 <span class="w">        </span><span class="n">delete_tag</span><span class="p">(</span><span class="o">&amp;</span><span class="n">book</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">editor</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">tag</span><span class="p">.</span><span class="n">id</span><span class="p">.</span><span class="n">to_string</span><span class="p">()).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
 <span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="n">store</span><span class="p">::</span><span class="n">get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">book</span><span class="p">,</span><span class="w"> </span><span class="n">mine</span><span class="p">.</span><span class="n">id</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">tags</span><span class="p">.</span><span class="n">is_empty</span><span class="p">());</span>
 <span class="w">    </span><span class="p">}</span>
-<span class="p">}</span></code></pre></figure><h3 class="">17e. The database changes and the store for your storage</h3><ul><li><strong>In code and the JSON file:</strong> no migration. The in-code store is the diff in 17d. The JSON file store keeps one file with <code>contacts</code>, <code>companies</code>, <code>tags</code> and <code>links</code>; an older file that is just a list still loads.</li><li class="L l-go D d-mem"><strong>Go, in code:</strong> use the JSON file store below as well. Its <code>New()</code> starts with the two sample contacts and never writes a file, so it works like the in-code store you had, with companies and tags added.</li><li><strong>PostgreSQL, MySQL, MariaDB:</strong> run the migration below on a database that already has data, then replace the store file.</li><li><strong>SQLite:</strong> a brand-new database gets everything from the updated <code>sql/sqlite.sql</code>. An existing <code>contacts.db</code> needs the migration below, run <strong>once</strong>: <code>ALTER TABLE ... ADD COLUMN</code> cannot be repeated.</li><li><strong>MongoDB:</strong> no migration. The new indexes are created at start-up (replace the <code>db</code> file too).</li></ul><figure class="code k-sql D d-pg d-std"><figcaption><span class="tag">SQL</span><span class="bd bdb">PostgreSQL/Standard</span><code class="lbl">sql/005_companies_tags.sql</code><span class="note">new file. Run once, safe to run twice.</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="c1">-- 005_companies_tags.sql: run once, connected to the contacts database, as the admin user.</span>
+<span class="p">}</span></code></pre></figure><h3 class="">17e. The database changes and the store for your storage</h3><ul><li><strong>In code and the JSON file:</strong> no migration. The in-code store is the diff in 17d. The JSON file store keeps one file with <code>contacts</code>, <code>companies</code>, <code>tags</code> and <code>links</code>; an older file that is just a list still loads.</li><li class="L l-go D d-mem"><strong>Go, in code:</strong> use the JSON file store below as well. Its <code>New()</code> starts with the two sample contacts and never writes a file, so it works like the in-code store you had, with companies and tags added.</li><li class="L l-php D d-json d-mem nj"><strong>PHP, in code and the JSON file:</strong> both use the one store file below. <code>new Store($path)</code> keeps everything in that JSON file, as the JSON file option always did. <code>new Store()</code> has no file: it starts with Ada and Alan, keeps changes only until the request ends (PHP forgets everything then, as the in-code store did), and is what the tests use. The earlier JSON file store only kept contacts, so this file replaces it.</li><li><strong>PostgreSQL, MySQL, MariaDB:</strong> run the migration below on a database that already has data, then replace the store file.</li><li><strong>SQLite:</strong> a brand-new database gets everything from the updated <code>sql/sqlite.sql</code>. An existing <code>contacts.db</code> needs the migration below, run <strong>once</strong>: <code>ALTER TABLE ... ADD COLUMN</code> cannot be repeated.</li><li><strong>MongoDB:</strong> no migration. The new indexes are created at start-up (replace the <code>db</code> file too).</li></ul><figure class="code k-sql D d-pg d-std"><figcaption><span class="tag">SQL</span><span class="bd bdb">PostgreSQL/Standard</span><code class="lbl">sql/005_companies_tags.sql</code><span class="note">new file. Run once, safe to run twice.</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="c1">-- 005_companies_tags.sql: run once, connected to the contacts database, as the admin user.</span>
 <span class="c1">-- Safe to run twice. Existing contacts keep working: their company_id is NULL (no company) and they have no tags.</span>
 
 <span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">companies</span><span class="w"> </span><span class="p">(</span>
@@ -15070,7 +15070,7 @@
 <span class="w">    </span><span class="n">tag_id</span><span class="w">     </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
 <span class="w">    </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">contact_id</span><span class="p">,</span><span class="w"> </span><span class="n">tag_id</span><span class="p">)</span>
 <span class="p">);</span>
-<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">contact_tags_tag_idx</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">contact_tags</span><span class="w"> </span><span class="p">(</span><span class="n">tag_id</span><span class="p">);</span></code></pre></figure><aside class="co c-warn "><strong>Differences between the databases that the store code absorbs.</strong> MySQL has no <code>RETURNING</code>, so the new id comes from the connection (<code>lastrowid</code> and friends) and the row is read back; it also reports "0 rows changed" when the new values equal the old ones, so never use that count to mean "not found". PostgreSQL counts return a 64-bit number (a <code>bigint</code>), which some drivers hand back as text or a big integer. SQLite has no row locks, so company delete leans on the foreign key. Case-insensitive uniqueness is <code>lower(name)</code> in PostgreSQL, a <code>_ci</code> collation in MySQL, and <code>COLLATE NOCASE</code> in SQLite.</aside><figure class="code k-file L l-py D d-pg d-std"><figcaption><span class="tag">FILE</span><span class="bd bl">Python</span><span class="bd bdb">PostgreSQL/Standard</span><code class="lbl">app/store.py</code><span class="note">replace the whole file</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="sd">"""All the SQL for contacts, companies and tags (PostgreSQL). This file knows nothing about HTTP."""</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">contact_tags_tag_idx</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">contact_tags</span><span class="w"> </span><span class="p">(</span><span class="n">tag_id</span><span class="p">);</span></code></pre></figure><aside class="co c-warn "><strong>Differences between the databases that the store code absorbs.</strong> MySQL has no <code>RETURNING</code>, so the new id comes from the connection (<code>lastrowid</code> and friends) and the row is read back; it also reports "0 rows changed" when the new values equal the old ones, so never use that count to mean "not found". PostgreSQL counts return a 64-bit number (a <code>bigint</code>), which some drivers hand back as text or a big integer. SQLite has no row locks, so company delete leans on the foreign key. Case-insensitive uniqueness is <code>lower(name)</code> in PostgreSQL, a <code>_ci</code> collation in MySQL, and <code>COLLATE NOCASE</code> in SQLite.</aside><aside class="co c-warn L l-py l-js l-ts l-rs D d-mem"><span class="bd bl">Python / JavaScript / TypeScript / Rust</span><span class="bd bdb">In code</span><strong>In-code storage stops working from here for these four languages.</strong> The in-code store of step 5 has no companies, tags or trash, and this guide does not print a version of it that has. Choose <strong>JSON file</strong> storage for steps 17 and later (it keeps the same data in a file and is shown in full); Go and PHP do have an in-code version.</aside><figure class="code k-file L l-py D d-pg d-std"><figcaption><span class="tag">FILE</span><span class="bd bl">Python</span><span class="bd bdb">PostgreSQL/Standard</span><code class="lbl">app/store.py</code><span class="note">replace the whole file</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="sd">"""All the SQL for contacts, companies and tags (PostgreSQL). This file knows nothing about HTTP."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>  <span class="c1"># the method named "list" below would otherwise hide the built-in list in later type hints</span>
 
@@ -21620,6 +21620,425 @@
 <span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">save</span><span class="p">()</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure><figure class="code k-file L l-php D d-json d-mem nj"><figcaption><span class="tag">FILE</span><span class="bd bl">PHP</span><span class="bd bdb">JSON file / In code</span><code class="lbl">src/Store.php</code><span class="note">replace the whole file</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="cp">&lt;?php</span>
+
+<span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
+
+<span class="k">namespace</span> <span class="nx">App</span><span class="p">;</span>
+
+<span class="k">use</span> <span class="nx">RuntimeException</span><span class="p">;</span>
+
+<span class="sd">/**</span>
+<span class="sd"> * All the data, kept in one JSON file. This file knows nothing about HTTP.</span>
+<span class="sd"> * Methods return null when no row matches. PHP starts fresh on every request, so each one reads the file again.</span>
+<span class="sd"> * With no file name (new Store()) nothing is read or saved: the data lives in this object only, which is the in-code option.</span>
+<span class="sd"> *</span>
+<span class="sd"> * The file holds four lists: contacts, companies, tags and links. A contact has at most one company (one-to-many:</span>
+<span class="sd"> * a company_id on the contact) and any number of tags (many-to-many: each [contact_id, tag_id] pair in `links` is one</span>
+<span class="sd"> * row of what a SQL database calls a join table).</span>
+<span class="sd"> */</span>
+<span class="k">final</span> <span class="k">class</span> <span class="nc">Store</span>
+<span class="p">{</span>
+    <span class="sd">/** @var list&lt;array&lt;string, mixed&gt;&gt; */</span>
+    <span class="k">private</span> <span class="k">array</span> <span class="nv">$items</span> <span class="o">=</span> <span class="p">[];</span>
+    <span class="sd">/** @var list&lt;array&lt;string, mixed&gt;&gt; */</span>
+    <span class="k">private</span> <span class="k">array</span> <span class="nv">$companies</span> <span class="o">=</span> <span class="p">[];</span>
+    <span class="sd">/** @var list&lt;array&lt;string, mixed&gt;&gt; */</span>
+    <span class="k">private</span> <span class="k">array</span> <span class="nv">$tags</span> <span class="o">=</span> <span class="p">[];</span>
+    <span class="sd">/** @var list&lt;array{0: int, 1: int}&gt; */</span>
+    <span class="k">private</span> <span class="k">array</span> <span class="nv">$links</span> <span class="o">=</span> <span class="p">[];</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="fm">__construct</span><span class="p">(</span><span class="k">private</span> <span class="nx">string</span> <span class="nv">$path</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nv">$path</span> <span class="o">===</span> <span class="s1">''</span><span class="p">)</span> <span class="p">{</span> <span class="c1">// in code: no file, so start with the two sample contacts; they are gone when the request ends</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'first_name'</span> <span class="o">=&gt;</span> <span class="s1">'Ada'</span><span class="p">,</span> <span class="s1">'last_name'</span> <span class="o">=&gt;</span> <span class="s1">'Lovelace'</span><span class="p">,</span> <span class="s1">'comment'</span> <span class="o">=&gt;</span> <span class="s1">'first programmer'</span><span class="p">,</span> <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'company_id'</span> <span class="o">=&gt;</span> <span class="k">null</span><span class="p">],</span>
+                <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">'first_name'</span> <span class="o">=&gt;</span> <span class="s1">'Alan'</span><span class="p">,</span> <span class="s1">'last_name'</span> <span class="o">=&gt;</span> <span class="s1">'Turing'</span><span class="p">,</span> <span class="s1">'comment'</span> <span class="o">=&gt;</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'company_id'</span> <span class="o">=&gt;</span> <span class="k">null</span><span class="p">],</span>
+            <span class="p">];</span>
+
+            <span class="k">return</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="nv">$dir</span> <span class="o">=</span> <span class="nb">dirname</span><span class="p">(</span><span class="nv">$path</span><span class="p">);</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">is_dir</span><span class="p">(</span><span class="nv">$dir</span><span class="p">)</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="nb">mkdir</span><span class="p">(</span><span class="nv">$dir</span><span class="p">,</span> <span class="mo">0775</span><span class="p">,</span> <span class="k">true</span><span class="p">)</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="nb">is_dir</span><span class="p">(</span><span class="nv">$dir</span><span class="p">))</span> <span class="p">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nx">RuntimeException</span><span class="p">(</span><span class="s2">"cannot create </span><span class="si">{</span><span class="nv">$dir</span><span class="si">}</span><span class="s2">"</span><span class="p">);</span>
+        <span class="p">}</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">load</span><span class="p">();</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** Read the file, or start empty if it does not exist yet. A file from before companies existed is a plain list of contacts. */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">load</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span>
+    <span class="p">{</span>
+        <span class="nv">$text</span> <span class="o">=</span> <span class="nb">is_file</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">path</span><span class="p">)</span> <span class="o">?</span> <span class="p">(</span><span class="nx">string</span><span class="p">)</span> <span class="nb">file_get_contents</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">path</span><span class="p">)</span> <span class="o">:</span> <span class="s1">''</span><span class="p">;</span>
+        <span class="nv">$data</span> <span class="o">=</span> <span class="nv">$text</span> <span class="o">===</span> <span class="s1">''</span> <span class="o">?</span> <span class="p">[]</span> <span class="o">:</span> <span class="nb">json_decode</span><span class="p">(</span><span class="nv">$text</span><span class="p">,</span> <span class="k">true</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="nx">JSON_THROW_ON_ERROR</span><span class="p">);</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nb">array_is_list</span><span class="p">(</span><span class="nv">$data</span><span class="p">))</span> <span class="p">{</span>
+            <span class="nv">$data</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'contacts'</span> <span class="o">=&gt;</span> <span class="nv">$data</span><span class="p">];</span>
+        <span class="p">}</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span> <span class="o">=</span> <span class="nv">$data</span><span class="p">[</span><span class="s1">'contacts'</span><span class="p">]</span> <span class="o">??</span> <span class="p">[];</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span> <span class="o">=</span> <span class="nv">$data</span><span class="p">[</span><span class="s1">'companies'</span><span class="p">]</span> <span class="o">??</span> <span class="p">[];</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span> <span class="o">=</span> <span class="nv">$data</span><span class="p">[</span><span class="s1">'tags'</span><span class="p">]</span> <span class="o">??</span> <span class="p">[];</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span> <span class="o">=</span> <span class="nv">$data</span><span class="p">[</span><span class="s1">'links'</span><span class="p">]</span> <span class="o">??</span> <span class="p">[];</span>
+    <span class="p">}</span>
+
+    <span class="sd">/**</span>
+<span class="sd">     * Run a change while holding a lock, so two requests cannot overwrite each other.</span>
+<span class="sd">     * The file is written to a temporary name and renamed, so a crash cannot leave half a file.</span>
+<span class="sd">     */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">change</span><span class="p">(</span><span class="nx">callable</span> <span class="nv">$edit</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+    <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">path</span> <span class="o">===</span> <span class="s1">''</span><span class="p">)</span> <span class="p">{</span> <span class="c1">// in code: nothing to lock or save</span>
+            <span class="nv">$edit</span><span class="p">();</span>
+
+            <span class="k">return</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="nv">$lock</span> <span class="o">=</span> <span class="nb">fopen</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">path</span> <span class="o">.</span> <span class="s1">'.lock'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">);</span>
+        <span class="nb">flock</span><span class="p">(</span><span class="nv">$lock</span><span class="p">,</span> <span class="nx">LOCK_EX</span><span class="p">);</span>
+        <span class="k">try</span> <span class="p">{</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">load</span><span class="p">();</span> <span class="c1">// another request may have changed the file since the constructor ran</span>
+            <span class="nv">$edit</span><span class="p">();</span>
+            <span class="nv">$temp</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">path</span> <span class="o">.</span> <span class="s1">'.tmp'</span><span class="p">;</span>
+            <span class="nv">$all</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'contacts'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="s1">'companies'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="s1">'tags'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="s1">'links'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span><span class="p">];</span>
+            <span class="nb">file_put_contents</span><span class="p">(</span><span class="nv">$temp</span><span class="p">,</span> <span class="nb">json_encode</span><span class="p">(</span><span class="nv">$all</span><span class="p">,</span> <span class="nx">JSON_PRETTY_PRINT</span> <span class="o">|</span> <span class="nx">JSON_THROW_ON_ERROR</span><span class="p">));</span>
+            <span class="nb">rename</span><span class="p">(</span><span class="nv">$temp</span><span class="p">,</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">path</span><span class="p">);</span>
+        <span class="p">}</span> <span class="k">finally</span> <span class="p">{</span>
+            <span class="nb">flock</span><span class="p">(</span><span class="nv">$lock</span><span class="p">,</span> <span class="nx">LOCK_UN</span><span class="p">);</span>
+            <span class="nb">fclose</span><span class="p">(</span><span class="nv">$lock</span><span class="p">);</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** A contact as the API shows it: the company (or null) and its tags, sorted by name. @param array&lt;string, mixed&gt; $r @return array&lt;string, mixed&gt; */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">out</span><span class="p">(</span><span class="k">array</span> <span class="nv">$r</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$tags</span> <span class="o">=</span> <span class="p">[];</span>
+        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span> <span class="k">as</span> <span class="nv">$t</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">linked</span><span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span> <span class="nv">$t</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]))</span> <span class="p">{</span>
+                <span class="nv">$tags</span><span class="p">[]</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$t</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span> <span class="s1">'name'</span> <span class="o">=&gt;</span> <span class="nv">$t</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]];</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+        <span class="nb">usort</span><span class="p">(</span><span class="nv">$tags</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$a</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$b</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$a</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">&lt;=&gt;</span> <span class="nv">$b</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]);</span>
+
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span> <span class="s1">'first_name'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'first_name'</span><span class="p">],</span> <span class="s1">'last_name'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'last_name'</span><span class="p">],</span> <span class="s1">'comment'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'comment'</span><span class="p">],</span>
+            <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'owner_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">,</span> <span class="s1">'company_id'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'company_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">,</span> <span class="s1">'tags'</span> <span class="o">=&gt;</span> <span class="nv">$tags</span><span class="p">,</span>
+        <span class="p">];</span>
+    <span class="p">}</span>
+
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">linked</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$contactId</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$tagId</span><span class="p">)</span><span class="o">:</span> <span class="nx">bool</span>
+    <span class="p">{</span>
+        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span> <span class="k">as</span> <span class="p">[</span><span class="nv">$c</span><span class="p">,</span> <span class="nv">$t</span><span class="p">])</span> <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$c</span> <span class="o">===</span> <span class="nv">$contactId</span> <span class="o">&amp;&amp;</span> <span class="nv">$t</span> <span class="o">===</span> <span class="nv">$tagId</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span> <span class="k">true</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+
+        <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/**</span>
+<span class="sd">     * One page of contacts, filtered and sorted.</span>
+<span class="sd">     *</span>
+<span class="sd">     * @param string   $firstName keep rows whose first name contains this text (any letter case); '' keeps all</span>
+<span class="sd">     * @param string   $lastName  keep rows whose last name contains this text (any letter case); '' keeps all</span>
+<span class="sd">     * @param string   $sort      id, first_name or last_name (the handler has already checked it)</span>
+<span class="sd">     * @param string   $order     asc or desc (the handler has already checked it)</span>
+<span class="sd">     * @param int|null $companyId keep only contacts in this company</span>
+<span class="sd">     * @param int|null $tagId     keep only contacts that have this tag</span>
+<span class="sd">     * @return array{0: list&lt;array&lt;string, mixed&gt;&gt;, 1: int} the rows, and how many rows match before paging</span>
+<span class="sd">     */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">list</span><span class="p">(</span>
+        <span class="nx">int</span> <span class="nv">$limit</span><span class="p">,</span>
+        <span class="nx">int</span> <span class="nv">$offset</span><span class="p">,</span>
+        <span class="nx">string</span> <span class="nv">$firstName</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span>
+        <span class="nx">string</span> <span class="nv">$lastName</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span>
+        <span class="nx">string</span> <span class="nv">$sort</span> <span class="o">=</span> <span class="s1">'id'</span><span class="p">,</span>
+        <span class="nx">string</span> <span class="nv">$order</span> <span class="o">=</span> <span class="s1">'asc'</span><span class="p">,</span>
+        <span class="o">?</span><span class="nx">int</span> <span class="nv">$companyId</span> <span class="o">=</span> <span class="k">null</span><span class="p">,</span>
+        <span class="o">?</span><span class="nx">int</span> <span class="nv">$tagId</span> <span class="o">=</span> <span class="k">null</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">:</span> <span class="k">array</span> <span class="p">{</span>
+        <span class="nv">$rows</span> <span class="o">=</span> <span class="nb">array_values</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span>
+            <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$r</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nb">str_contains</span><span class="p">(</span><span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'first_name'</span><span class="p">]),</span> <span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$firstName</span><span class="p">))</span>
+                <span class="o">&amp;&amp;</span> <span class="nb">str_contains</span><span class="p">(</span><span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'last_name'</span><span class="p">]),</span> <span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$lastName</span><span class="p">))</span>
+                <span class="o">&amp;&amp;</span> <span class="p">(</span><span class="nv">$companyId</span> <span class="o">===</span> <span class="k">null</span> <span class="o">||</span> <span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'company_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">)</span> <span class="o">===</span> <span class="nv">$companyId</span><span class="p">)</span>
+                <span class="o">&amp;&amp;</span> <span class="p">(</span><span class="nv">$tagId</span> <span class="o">===</span> <span class="k">null</span> <span class="o">||</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">linked</span><span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span> <span class="nv">$tagId</span><span class="p">))</span>
+        <span class="p">));</span>
+        <span class="nv">$key</span> <span class="o">=</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$r</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$sort</span> <span class="o">===</span> <span class="s1">'id'</span> <span class="o">?</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span> <span class="o">:</span> <span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="nv">$sort</span><span class="p">]);</span>
+        <span class="nv">$sign</span> <span class="o">=</span> <span class="nb">strtolower</span><span class="p">(</span><span class="nv">$order</span><span class="p">)</span> <span class="o">===</span> <span class="s1">'desc'</span> <span class="o">?</span> <span class="o">-</span><span class="mi">1</span> <span class="o">:</span> <span class="mi">1</span><span class="p">;</span>
+        <span class="c1">// Equal names fall back to the id, always ascending, so the order never jumps around.</span>
+        <span class="nb">usort</span><span class="p">(</span><span class="nv">$rows</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$a</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$b</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">(</span><span class="nv">$key</span><span class="p">(</span><span class="nv">$a</span><span class="p">)</span> <span class="o">&lt;=&gt;</span> <span class="nv">$key</span><span class="p">(</span><span class="nv">$b</span><span class="p">))</span> <span class="o">*</span> <span class="nv">$sign</span> <span class="o">?:</span> <span class="nv">$a</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span> <span class="o">&lt;=&gt;</span> <span class="nv">$b</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]);</span>
+
+        <span class="k">return</span> <span class="p">[</span><span class="nb">array_map</span><span class="p">(</span><span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$r</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">out</span><span class="p">(</span><span class="nv">$r</span><span class="p">),</span> <span class="nb">array_slice</span><span class="p">(</span><span class="nv">$rows</span><span class="p">,</span> <span class="nv">$offset</span><span class="p">,</span> <span class="nv">$limit</span><span class="p">)),</span> <span class="nb">count</span><span class="p">(</span><span class="nv">$rows</span><span class="p">)];</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt;|null */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">get</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nv">$i</span> <span class="o">===</span> <span class="k">null</span> <span class="o">?</span> <span class="k">null</span> <span class="o">:</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">out</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">[</span><span class="nv">$i</span><span class="p">]);</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt; */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">create</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$first</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$last</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$comment</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$ownerId</span><span class="p">,</span> <span class="o">?</span><span class="nx">int</span> <span class="nv">$companyId</span> <span class="o">=</span> <span class="k">null</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$first</span><span class="p">,</span> <span class="nv">$last</span><span class="p">,</span> <span class="nv">$comment</span><span class="p">,</span> <span class="nv">$ownerId</span><span class="p">,</span> <span class="nv">$companyId</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$row</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">nextId</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">),</span> <span class="s1">'first_name'</span> <span class="o">=&gt;</span> <span class="nv">$first</span><span class="p">,</span> <span class="s1">'last_name'</span> <span class="o">=&gt;</span> <span class="nv">$last</span><span class="p">,</span> <span class="s1">'comment'</span> <span class="o">=&gt;</span> <span class="nv">$comment</span><span class="p">,</span> <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="nv">$ownerId</span><span class="p">,</span> <span class="s1">'company_id'</span> <span class="o">=&gt;</span> <span class="nv">$companyId</span><span class="p">];</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">[]</span> <span class="o">=</span> <span class="nv">$row</span><span class="p">;</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">out</span><span class="p">(</span><span class="nv">$row</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** Change every field. A missing company means none. @return array&lt;string, mixed&gt;|null */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">replace</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$first</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$last</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$comment</span><span class="p">,</span> <span class="o">?</span><span class="nx">int</span> <span class="nv">$companyId</span> <span class="o">=</span> <span class="k">null</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">update</span><span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="p">[</span><span class="s1">'first_name'</span> <span class="o">=&gt;</span> <span class="nv">$first</span><span class="p">,</span> <span class="s1">'last_name'</span> <span class="o">=&gt;</span> <span class="nv">$last</span><span class="p">,</span> <span class="s1">'comment'</span> <span class="o">=&gt;</span> <span class="nv">$comment</span><span class="p">,</span> <span class="s1">'company_id'</span> <span class="o">=&gt;</span> <span class="nv">$companyId</span><span class="p">]);</span>
+    <span class="p">}</span>
+
+    <span class="sd">/**</span>
+<span class="sd">     * Change only the fields that were sent (company_id: null takes the contact out of its company).</span>
+<span class="sd">     *</span>
+<span class="sd">     * @param array&lt;string, mixed&gt; $fields</span>
+<span class="sd">     * @return array&lt;string, mixed&gt;|null</span>
+<span class="sd">     */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">patch</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$fields</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">update</span><span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="nb">array_intersect_key</span><span class="p">(</span><span class="nv">$fields</span><span class="p">,</span> <span class="p">[</span><span class="s1">'first_name'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'last_name'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'comment'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'company_id'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">]));</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** Remove the contact and its tag links. */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">delete</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="nx">bool</span>
+    <span class="p">{</span>
+        <span class="nv">$found</span> <span class="o">=</span> <span class="k">false</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$found</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">!==</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="nb">array_splice</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nv">$i</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+                <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span> <span class="o">=</span> <span class="nb">array_values</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$l</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$l</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!==</span> <span class="nv">$id</span><span class="p">));</span>
+                <span class="nv">$found</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$found</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @param array&lt;string, mixed&gt; $changes @return array&lt;string, mixed&gt;|null */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">update</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$changes</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$row</span> <span class="o">=</span> <span class="k">null</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="nv">$changes</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">!==</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">[</span><span class="nv">$i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">array_merge</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">[</span><span class="nv">$i</span><span class="p">],</span> <span class="nv">$changes</span><span class="p">);</span>
+                <span class="nv">$row</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">[</span><span class="nv">$i</span><span class="p">];</span>
+            <span class="p">}</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$row</span> <span class="o">===</span> <span class="k">null</span> <span class="o">?</span> <span class="k">null</span> <span class="o">:</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">out</span><span class="p">(</span><span class="nv">$row</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---- companies</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">companyExists</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="nx">bool</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$id</span><span class="p">)</span> <span class="o">!==</span> <span class="k">null</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @param array&lt;string, mixed&gt; $r @return array&lt;string, mixed&gt; */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">companyOut</span><span class="p">(</span><span class="k">array</span> <span class="nv">$r</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$n</span> <span class="o">=</span> <span class="nb">count</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$c</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">(</span><span class="nv">$c</span><span class="p">[</span><span class="s1">'company_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">)</span> <span class="o">===</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]));</span>
+
+        <span class="k">return</span> <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span> <span class="s1">'name'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'name'</span><span class="p">],</span> <span class="s1">'website'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'website'</span><span class="p">],</span> <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'owner_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">,</span> <span class="s1">'contact_count'</span> <span class="o">=&gt;</span> <span class="nv">$n</span><span class="p">];</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** One page of companies whose name contains the text, oldest first. @return array{0: list&lt;array&lt;string, mixed&gt;&gt;, 1: int} */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">listCompanies</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$limit</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$offset</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$name</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$rows</span> <span class="o">=</span> <span class="nb">array_values</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$c</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nb">str_contains</span><span class="p">(</span><span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$c</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]),</span> <span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$name</span><span class="p">))));</span>
+
+        <span class="k">return</span> <span class="p">[</span><span class="nb">array_map</span><span class="p">(</span><span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$r</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companyOut</span><span class="p">(</span><span class="nv">$r</span><span class="p">),</span> <span class="nb">array_slice</span><span class="p">(</span><span class="nv">$rows</span><span class="p">,</span> <span class="nv">$offset</span><span class="p">,</span> <span class="nv">$limit</span><span class="p">)),</span> <span class="nb">count</span><span class="p">(</span><span class="nv">$rows</span><span class="p">)];</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt;|null */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">getCompany</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nv">$i</span> <span class="o">===</span> <span class="k">null</span> <span class="o">?</span> <span class="k">null</span> <span class="o">:</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companyOut</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">[</span><span class="nv">$i</span><span class="p">]);</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt; @throws DuplicateException if the name is taken (in any letter case) */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">createCompany</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$ownerId</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$name</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$website</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$ownerId</span><span class="p">,</span> <span class="nv">$name</span><span class="p">,</span> <span class="nv">$website</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertFree</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$name</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+            <span class="nv">$row</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">nextId</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">),</span> <span class="s1">'name'</span> <span class="o">=&gt;</span> <span class="nv">$name</span><span class="p">,</span> <span class="s1">'website'</span> <span class="o">=&gt;</span> <span class="nv">$website</span><span class="p">,</span> <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="nv">$ownerId</span><span class="p">];</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">[]</span> <span class="o">=</span> <span class="nv">$row</span><span class="p">;</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companyOut</span><span class="p">(</span><span class="nv">$row</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @param array&lt;string, string&gt; $fields name and/or website @return array&lt;string, mixed&gt;|null @throws DuplicateException */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">patchCompany</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$fields</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$row</span> <span class="o">=</span> <span class="k">null</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="nv">$fields</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">===</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$fields</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]))</span> <span class="p">{</span>
+                <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertFree</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$fields</span><span class="p">[</span><span class="s1">'name'</span><span class="p">],</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="p">}</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">[</span><span class="nv">$i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">array_merge</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">[</span><span class="nv">$i</span><span class="p">],</span> <span class="nb">array_intersect_key</span><span class="p">(</span><span class="nv">$fields</span><span class="p">,</span> <span class="p">[</span><span class="s1">'name'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'website'</span> <span class="o">=&gt;</span> <span class="mi">1</span><span class="p">]));</span>
+            <span class="nv">$row</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">[</span><span class="nv">$i</span><span class="p">];</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$row</span> <span class="o">===</span> <span class="k">null</span> <span class="o">?</span> <span class="k">null</span> <span class="o">:</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companyOut</span><span class="p">(</span><span class="nv">$row</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="sd">/**</span>
+<span class="sd">     * Delete a company. Without $detach it throws InUseException while contacts still belong to it;</span>
+<span class="sd">     * with $detach they are taken out of the company first (and kept).</span>
+<span class="sd">     *</span>
+<span class="sd">     * @throws InUseException</span>
+<span class="sd">     */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">deleteCompany</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">,</span> <span class="nx">bool</span> <span class="nv">$detach</span><span class="p">)</span><span class="o">:</span> <span class="nx">bool</span>
+    <span class="p">{</span>
+        <span class="nv">$found</span> <span class="o">=</span> <span class="k">false</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="nv">$detach</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$found</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">===</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="nv">$members</span> <span class="o">=</span> <span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$c</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">(</span><span class="nv">$c</span><span class="p">[</span><span class="s1">'company_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">)</span> <span class="o">===</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$members</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="nv">$detach</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">throw</span> <span class="k">new</span> <span class="nx">InUseException</span><span class="p">(</span><span class="nb">count</span><span class="p">(</span><span class="nv">$members</span><span class="p">));</span>
+            <span class="p">}</span>
+            <span class="k">foreach</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span> <span class="k">as</span> <span class="nv">$k</span> <span class="o">=&gt;</span> <span class="nv">$c</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">if</span> <span class="p">((</span><span class="nv">$c</span><span class="p">[</span><span class="s1">'company_id'</span><span class="p">]</span> <span class="o">??</span> <span class="k">null</span><span class="p">)</span> <span class="o">===</span> <span class="nv">$id</span><span class="p">)</span> <span class="p">{</span>
+                    <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">[</span><span class="nv">$k</span><span class="p">][</span><span class="s1">'company_id'</span><span class="p">]</span> <span class="o">=</span> <span class="k">null</span><span class="p">;</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+            <span class="nb">array_splice</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">companies</span><span class="p">,</span> <span class="nv">$i</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+            <span class="nv">$found</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$found</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---- tags</span>
+
+    <span class="sd">/** One page of tags whose name contains the text, sorted by name. @return array{0: list&lt;array&lt;string, mixed&gt;&gt;, 1: int} */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">listTags</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$limit</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$offset</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$name</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$rows</span> <span class="o">=</span> <span class="nb">array_values</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$t</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nb">str_contains</span><span class="p">(</span><span class="nv">$t</span><span class="p">[</span><span class="s1">'name'</span><span class="p">],</span> <span class="nv">$name</span><span class="p">)));</span>
+        <span class="nb">usort</span><span class="p">(</span><span class="nv">$rows</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$a</span><span class="p">,</span> <span class="k">array</span> <span class="nv">$b</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$a</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">&lt;=&gt;</span> <span class="nv">$b</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]);</span>
+
+        <span class="k">return</span> <span class="p">[</span><span class="nb">array_slice</span><span class="p">(</span><span class="nv">$rows</span><span class="p">,</span> <span class="nv">$offset</span><span class="p">,</span> <span class="nv">$limit</span><span class="p">),</span> <span class="nb">count</span><span class="p">(</span><span class="nv">$rows</span><span class="p">)];</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt;|null */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">getTag</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nv">$i</span> <span class="o">===</span> <span class="k">null</span> <span class="o">?</span> <span class="k">null</span> <span class="o">:</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">[</span><span class="nv">$i</span><span class="p">];</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt; @throws DuplicateException */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">createTag</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$ownerId</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$name</span><span class="p">)</span><span class="o">:</span> <span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$ownerId</span><span class="p">,</span> <span class="nv">$name</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertFree</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$name</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+            <span class="nv">$row</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'id'</span> <span class="o">=&gt;</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">nextId</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">),</span> <span class="s1">'name'</span> <span class="o">=&gt;</span> <span class="nv">$name</span><span class="p">,</span> <span class="s1">'owner_id'</span> <span class="o">=&gt;</span> <span class="nv">$ownerId</span><span class="p">];</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">[]</span> <span class="o">=</span> <span class="nv">$row</span><span class="p">;</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$row</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @return array&lt;string, mixed&gt;|null @throws DuplicateException */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">renameTag</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$name</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span>
+    <span class="p">{</span>
+        <span class="nv">$row</span> <span class="o">=</span> <span class="k">null</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="nv">$name</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">===</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">assertFree</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$name</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">[</span><span class="nv">$i</span><span class="p">][</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$name</span><span class="p">;</span>
+            <span class="nv">$row</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">[</span><span class="nv">$i</span><span class="p">];</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$row</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** Delete a tag and take it off every contact. */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">deleteTag</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="nx">bool</span>
+    <span class="p">{</span>
+        <span class="nv">$found</span> <span class="o">=</span> <span class="k">false</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$id</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$found</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$i</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$id</span><span class="p">);</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">!==</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="nb">array_splice</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$i</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span>
+                <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span> <span class="o">=</span> <span class="nb">array_values</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$l</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="nv">$l</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!==</span> <span class="nv">$id</span><span class="p">));</span>
+                <span class="nv">$found</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$found</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** Put a tag on a contact ($add true) or take it off. Doing either twice is fine. False if the contact or the tag is missing. */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="nf">link</span><span class="p">(</span><span class="nx">int</span> <span class="nv">$contactId</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$tagId</span><span class="p">,</span> <span class="nx">bool</span> <span class="nv">$add</span><span class="p">)</span><span class="o">:</span> <span class="nx">bool</span>
+    <span class="p">{</span>
+        <span class="nv">$ok</span> <span class="o">=</span> <span class="k">false</span><span class="p">;</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">change</span><span class="p">(</span><span class="k">function</span> <span class="p">()</span> <span class="k">use</span> <span class="p">(</span><span class="nv">$contactId</span><span class="p">,</span> <span class="nv">$tagId</span><span class="p">,</span> <span class="nv">$add</span><span class="p">,</span> <span class="o">&amp;</span><span class="nv">$ok</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">items</span><span class="p">,</span> <span class="nv">$contactId</span><span class="p">)</span> <span class="o">===</span> <span class="k">null</span> <span class="o">||</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">find</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">tags</span><span class="p">,</span> <span class="nv">$tagId</span><span class="p">)</span> <span class="o">===</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="nv">$ok</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span> <span class="o">=</span> <span class="nb">array_values</span><span class="p">(</span><span class="nb">array_filter</span><span class="p">(</span><span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span><span class="p">,</span> <span class="nx">fn</span> <span class="p">(</span><span class="k">array</span> <span class="nv">$l</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="o">!</span><span class="p">(</span><span class="nv">$l</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">===</span> <span class="nv">$contactId</span> <span class="o">&amp;&amp;</span> <span class="nv">$l</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">===</span> <span class="nv">$tagId</span><span class="p">)));</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$add</span><span class="p">)</span> <span class="p">{</span>
+                <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">links</span><span class="p">[]</span> <span class="o">=</span> <span class="p">[</span><span class="nv">$contactId</span><span class="p">,</span> <span class="nv">$tagId</span><span class="p">];</span>
+            <span class="p">}</span>
+        <span class="p">});</span>
+
+        <span class="k">return</span> <span class="nv">$ok</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---- helpers</span>
+
+    <span class="sd">/** @param list&lt;array&lt;string, mixed&gt;&gt; $list */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">find</span><span class="p">(</span><span class="k">array</span> <span class="nv">$list</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$id</span><span class="p">)</span><span class="o">:</span> <span class="o">?</span><span class="nx">int</span>
+    <span class="p">{</span>
+        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$list</span> <span class="k">as</span> <span class="nv">$i</span> <span class="o">=&gt;</span> <span class="nv">$r</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span> <span class="o">===</span> <span class="nv">$id</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">return</span> <span class="nv">$i</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+
+        <span class="k">return</span> <span class="k">null</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @param list&lt;array&lt;string, mixed&gt;&gt; $list */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">nextId</span><span class="p">(</span><span class="k">array</span> <span class="nv">$list</span><span class="p">)</span><span class="o">:</span> <span class="nx">int</span>
+    <span class="p">{</span>
+        <span class="k">return</span> <span class="nv">$list</span> <span class="o">===</span> <span class="p">[]</span> <span class="o">?</span> <span class="mi">1</span> <span class="o">:</span> <span class="nb">max</span><span class="p">(</span><span class="nb">array_column</span><span class="p">(</span><span class="nv">$list</span><span class="p">,</span> <span class="s1">'id'</span><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="sd">/** @param list&lt;array&lt;string, mixed&gt;&gt; $list @throws DuplicateException */</span>
+    <span class="k">private</span> <span class="k">function</span> <span class="nf">assertFree</span><span class="p">(</span><span class="k">array</span> <span class="nv">$list</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$name</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$except</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span>
+    <span class="p">{</span>
+        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$list</span> <span class="k">as</span> <span class="nv">$r</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">if</span> <span class="p">(</span><span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$r</span><span class="p">[</span><span class="s1">'name'</span><span class="p">])</span> <span class="o">===</span> <span class="nb">mb_strtolower</span><span class="p">(</span><span class="nv">$name</span><span class="p">)</span> <span class="o">&amp;&amp;</span> <span class="nv">$r</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span> <span class="o">!==</span> <span class="nv">$except</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">throw</span> <span class="k">new</span> <span class="nx">DuplicateException</span><span class="p">();</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
 <span class="p">}</span></code></pre></figure><figure class="code k-file L l-php D d-pg d-std"><figcaption><span class="tag">FILE</span><span class="bd bl">PHP</span><span class="bd bdb">PostgreSQL/Standard</span><code class="lbl">src/Store.php</code><span class="note">replace the whole file</span><button class="cpy" type="button">Copy</button></figcaption><pre><code><span class="cp">&lt;?php</span>
 
 <span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
